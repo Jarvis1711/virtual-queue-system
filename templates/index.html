@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="stats-grid">
+  {% for key, value in metrics.by_status.items() %}
+  <article class="stat-card"><h2>{{ key }}</h2><p>{{ value }}</p></article>
+  {% endfor %}
+</section>
+
+<section class="actions-row">
+  <a class="btn btn-ghost" href="{{ url_for('web.export_csv') }}">Export CSV</a>
+  <a class="btn btn-ghost" href="{{ url_for('api.schema') }}">API Schema</a>
+  <a class="btn btn-ghost" href="{{ url_for('api.metrics') }}">API Metrics</a>
+</section>
+
+<section class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th>Status</th>
+        {% for f in field_schema[:2] %}<th>{{ f.label }}</th>{% endfor %}
+        <th>Updated</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in items %}
+      <tr>
+        <td>{{ item.title }}</td>
+        <td><span class="badge">{{ item.status }}</span></td>
+        {% for f in field_schema[:2] %}<td>{{ item.payload.get(f.key, '-') }}</td>{% endfor %}
+        <td>{{ item.updated_at.strftime('%Y-%m-%d %H:%M') }}</td>
+        <td class="row-actions">
+          <a class="btn btn-ghost" href="{{ url_for('web.edit_item', item_id=item.id) }}">Edit</a>
+          <form method="post" action="{{ url_for('web.delete_item', item_id=item.id) }}">
+            <button class="btn btn-danger" type="submit">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="empty">No records yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}
